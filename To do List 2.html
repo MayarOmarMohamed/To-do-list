@@ -1,0 +1,608 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Dark Task Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica', Arial, sans-serif;
+            background-color: #121212;
+            color: #ffffff;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ===== Header ===== */
+        .header {
+            background-color: #1e1e1e;
+            padding: 18px 24px;
+            text-align: center;
+            border-bottom: 1px solid #2c2c2c;
+        }
+
+        .header h1 {
+            color: #bb86fc;
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+        }
+
+        .header .time {
+            color: #a5a5a5;
+            font-size: 14px;
+            margin-top: 8px;
+            font-family: Arial, sans-serif;
+        }
+
+        /* ===== Main Content ===== */
+        .main-content {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* ===== Card ===== */
+        .card {
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 8px;
+            padding: 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #bb86fc;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #333;
+        }
+
+        /* ===== Inputs ===== */
+        .label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 4px;
+            display: block;
+        }
+
+        .task-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: Arial, sans-serif;
+            background: #2c2c2c;
+            color: #ffffff;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .task-input:focus {
+            border-color: #bb86fc;
+        }
+
+        .time-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .time-label {
+            font-size: 11px;
+            font-weight: bold;
+            color: #a5a5a5;
+        }
+
+        .time-input {
+            width: 50px;
+            padding: 6px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            background: #2c2c2c;
+            color: #ffffff;
+            outline: none;
+        }
+
+        .time-input:focus {
+            border-color: #bb86fc;
+        }
+
+        .time-sep {
+            font-size: 14px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        /* ===== Table ===== */
+        .table-wrap {
+            flex: 1;
+            border: 1px solid #444;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead th {
+            background: #2c2c2c;
+            color: #bb86fc;
+            font-size: 11px;
+            font-weight: bold;
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid #444;
+            position: sticky;
+            top: 0;
+        }
+
+        thead th:last-child {
+            text-align: center;
+            width: 90px;
+        }
+
+        tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #2c2c2c;
+            cursor: pointer;
+            transition: background 0.1s;
+        }
+
+        tbody tr:hover td {
+            background: #252525;
+        }
+
+        tbody tr.selected td {
+            background: #333333;
+            color: #bb86fc;
+        }
+
+        tbody tr.completed td {
+            color: #888;
+        }
+
+        tbody tr.completed .task-name {
+            text-decoration: line-through;
+            text-decoration-color: #bb86fc;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #03dac6;
+            color: #121212;
+        }
+
+        .status-completed {
+            background: #bb86fc;
+            color: #121212;
+        }
+
+        /* ===== Progress ===== */
+        .progress-label {
+            font-size: 12px;
+            font-weight: bold;
+            color: #ffffff;
+            margin-bottom: 4px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: #2c2c2c;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 12px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #bb86fc;
+            border-radius: 8px;
+            transition: width 0.3s ease;
+        }
+
+        /* ===== Buttons ===== */
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-add {
+            background: #bb86fc;
+            color: #121212;
+        }
+
+        .btn-toggle {
+            background: #03dac6;
+            color: #121212;
+        }
+
+        .btn-delete {
+            background: #cf6679;
+            color: #ffffff;
+        }
+
+        /* ===== Quote Card ===== */
+        .quote-hint {
+            font-size: 12px;
+            color: #a5a5a5;
+            font-style: italic;
+            margin-bottom: 8px;
+        }
+
+        .quote-textarea {
+            flex: 1;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #444;
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'Consolas', monospace;
+            resize: none;
+            background: #2c2c2c;
+            color: #ffffff;
+            outline: none;
+        }
+
+        .quote-textarea:focus {
+            border-color: #bb86fc;
+        }
+
+        .quote-textarea::placeholder {
+            color: #666;
+        }
+
+        /* ===== Modal ===== */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: #1e1e1e;
+            border: 1px solid #444;
+            border-radius: 10px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: popIn 0.2s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #bb86fc;
+            margin-bottom: 8px;
+        }
+
+        .modal-body {
+            font-size: 14px;
+            color: #e0e0e0;
+            margin-bottom: 18px;
+            line-height: 1.5;
+        }
+
+        .modal-btn {
+            padding: 8px 24px;
+            border: none;
+            border-radius: 4px;
+            background: #bb86fc;
+            color: #121212;
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .modal-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* ===== Responsive ===== */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>&#9824; DARK TASK & REMINDER HUB</h1>
+        <div class="time" id="timeLabel">&#9200; --</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Tasks Card -->
+        <div class="card">
+            <div class="card-title">&#128203; Daily Tasks & Reminders</div>
+
+            <label class="label">Task Title:</label>
+            <input type="text" class="task-input" id="taskInput" placeholder="Enter task title...">
+
+            <div class="time-row">
+                <span class="time-label">Set Alert Time (24h format):</span>
+                <input type="number" class="time-input" id="hourSpin" min="0" max="23" value="00">
+                <span class="time-sep">:</span>
+                <input type="number" class="time-input" id="minSpin" min="0" max="59" value="00">
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task Details (Select item below)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taskTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="progress-label" id="progressLabel">Progress: 0% (No tasks)</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-add" onclick="addTask()">&#10133; Add Task</button>
+                <button class="btn btn-toggle" onclick="toggleTask()">&#9745; Check/Uncheck</button>
+                <button class="btn btn-delete" onclick="deleteTask()">&#128465; Delete</button>
+            </div>
+        </div>
+
+        <!-- Quote Card -->
+        <div class="card">
+            <div class="card-title">&#128161; Personal Notes & Quotes</div>
+            <div class="quote-hint">The program reads these notes every hour:</div>
+            <textarea class="quote-textarea" id="quoteInput" placeholder="Stay focused! This text will trigger a notification every hour."></textarea>
+        </div>
+
+    </div>
+
+    <!-- Modal -->
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box">
+            <div class="modal-icon" id="modalIcon">&#128276;</div>
+            <div class="modal-title" id="modalTitle">Alert</div>
+            <div class="modal-body" id="modalBody">Message</div>
+            <button class="modal-btn" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        // ========== Data ==========
+        let tasksData = [];
+        let selectedIndex = -1;
+        let lastQuoteHour = -1;
+        let notifiedTasks = new Set();
+
+        // ========== Clock & Alerts ==========
+        function updateTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            document.getElementById('timeLabel').textContent = `\u23F0 ${dateStr}  |  ${timeStr}`;
+
+            const currentHour = now.getHours();
+            const currentMin = now.getMinutes();
+            const currentTimeShort = String(currentHour).padStart(2, '0') + ':' + String(currentMin).padStart(2, '0');
+
+            // Task alerts
+            tasksData.forEach((task, idx) => {
+                if (task.time === currentTimeShort && !task.notified && !task.completed) {
+                    task.notified = true;
+                    showModal('\uD83D\uDD14 Task Alert!', `Time for your task:\n\n\uD83D\uDC49 ${task.text}`);
+                }
+            });
+
+            // Hourly quote reminder
+            if (lastQuoteHour === -1) {
+                lastQuoteHour = currentHour;
+            } else if (currentHour !== lastQuoteHour) {
+                lastQuoteHour = currentHour;
+                const quoteText = document.getElementById('quoteInput').value.trim();
+                if (quoteText && !quoteText.includes('Stay focused! This text will trigger')) {
+                    showModal('\uD83D\uDCA1 Hourly Reminder / Quote', `Don't forget your notes today:\n\n${quoteText}`);
+                }
+            }
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // ========== Modal ==========
+        function showModal(title, body, icon = '\uD83D\uDD14') {
+            document.getElementById('modalIcon').textContent = icon;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = body;
+            document.getElementById('modalOverlay').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+        }
+
+        // ========== Progress ==========
+        function updateProgress() {
+            const label = document.getElementById('progressLabel');
+            const fill = document.getElementById('progressFill');
+
+            if (tasksData.length === 0) {
+                label.textContent = 'Progress: 0% (No tasks)';
+                fill.style.width = '0%';
+                return;
+            }
+
+            const completed = tasksData.filter(t => t.completed).length;
+            const total = tasksData.length;
+            const pct = Math.round((completed / total) * 100);
+
+            label.textContent = `Progress: ${pct}% (${completed}/${total} Done)`;
+            fill.style.width = pct + '%';
+        }
+
+        // ========== Render Table ==========
+        function renderTable() {
+            const tbody = document.getElementById('taskTableBody');
+            tbody.innerHTML = '';
+
+            tasksData.forEach((task, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = (idx === selectedIndex ? 'selected ' : '') + (task.completed ? 'completed' : '');
+                tr.onclick = () => {
+                    selectedIndex = idx;
+                    renderTable();
+                };
+
+                const prefix = task.completed ? '[&#10003;]' : '[ ]';
+                const taskName = `${prefix}  [${task.time}]  ${task.text}`;
+
+                tr.innerHTML = `
+                    <td class="task-name">${taskName}</td>
+                    <td style="text-align:center">
+                        <span class="status-badge ${task.completed ? 'status-completed' : 'status-active'}">
+                            ${task.completed ? 'Completed' : 'Active'}
+                        </span>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // ========== Add Task ==========
+        function addTask() {
+            const text = document.getElementById('taskInput').value.trim();
+            const hour = String(document.getElementById('hourSpin').value).padStart(2, '0');
+            const min = String(document.getElementById('minSpin').value).padStart(2, '0');
+            const time = `${hour}:${min}`;
+
+            if (text) {
+                tasksData.push({
+                    text: text,
+                    time: time,
+                    completed: false,
+                    notified: false
+                });
+                document.getElementById('taskInput').value = '';
+                renderTable();
+                updateProgress();
+            } else {
+                showModal('Warning', 'Please write a task title first!', '&#9888;');
+            }
+        }
+
+        // ========== Toggle Task ==========
+        function toggleTask() {
+            if (selectedIndex >= 0 && selectedIndex < tasksData.length) {
+                tasksData[selectedIndex].completed = !tasksData[selectedIndex].completed;
+                renderTable();
+                updateProgress();
+            } else {
+                showModal('Warning', 'Please select a task from the list to toggle status!', '&#9888;');
+            }
+        }
+
+        // ========== Delete Task ==========
+        function deleteTask() {
+            if (selectedIndex >= 0 && selectedIndex < tasksData.length) {
+                tasksData.splice(selectedIndex, 1);
+                selectedIndex = -1;
+                renderTable();
+                updateProgress();
+            } else {
+                showModal('Warning', 'Please select a task from the list to delete!', '&#9888;');
+            }
+        }
+
+        // ========== Enter key ==========
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTask();
+        });
+
+        // ========== Init ==========
+        renderTable();
+        updateProgress();
+    </script>
+
+</body>
+</html>

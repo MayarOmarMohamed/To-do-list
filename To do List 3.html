@@ -1,0 +1,815 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Premium Task Manager</title>
+    <style>
+        :root {
+            --bg-body: #121212;
+            --bg-header: #1e1e1e;
+            --bg-card: #1e1e1e;
+            --bg-input: #2c2c2c;
+            --bg-table-header: #2c2c2c;
+            --bg-table-hover: #252525;
+            --bg-table-selected: #333333;
+            --bg-progress: #2c2c2c;
+            --bg-modal: #1e1e1e;
+            --text-primary: #ffffff;
+            --text-secondary: #a5a5a5;
+            --text-muted: #888888;
+            --text-placeholder: #666666;
+            --border-color: #333333;
+            --border-input: #444444;
+            --accent-purple: #bb86fc;
+            --accent-teal: #03dac6;
+            --accent-danger: #cf6679;
+            --modal-overlay: rgba(0, 0, 0, 0.7);
+            --btn-add-bg: #bb86fc;
+            --btn-add-text: #121212;
+            --btn-toggle-bg: #03dac6;
+            --btn-toggle-text: #121212;
+            --btn-delete-bg: #cf6679;
+            --btn-delete-text: #ffffff;
+            --status-active-bg: #03dac6;
+            --status-active-text: #121212;
+            --status-completed-bg: #bb86fc;
+            --status-completed-text: #121212;
+            --progress-fill: #bb86fc;
+        }
+
+        body.light-mode {
+            --bg-body: #f0f2f5;
+            --bg-header: #ffffff;
+            --bg-card: #ffffff;
+            --bg-input: #f8f9fa;
+            --bg-table-header: #e9ecef;
+            --bg-table-hover: #f1f3f5;
+            --bg-table-selected: #e3d5f6;
+            --bg-progress: #e9ecef;
+            --bg-modal: #ffffff;
+            --text-primary: #212529;
+            --text-secondary: #6c757d;
+            --text-muted: #868e96;
+            --text-placeholder: #adb5bd;
+            --border-color: #dee2e6;
+            --border-input: #ced4da;
+            --accent-purple: #7c4dff;
+            --accent-teal: #00bfa5;
+            --accent-danger: #ff5252;
+            --modal-overlay: rgba(0, 0, 0, 0.5);
+            --btn-add-bg: #7c4dff;
+            --btn-add-text: #ffffff;
+            --btn-toggle-bg: #00bfa5;
+            --btn-toggle-text: #ffffff;
+            --btn-delete-bg: #ff5252;
+            --btn-delete-text: #ffffff;
+            --status-active-bg: #00bfa5;
+            --status-active-text: #ffffff;
+            --status-completed-bg: #7c4dff;
+            --status-completed-text: #ffffff;
+            --progress-fill: #7c4dff;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Helvetica', Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        .header {
+            background-color: var(--bg-header);
+            padding: 18px 24px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: relative;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .header-center {
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            text-align: center;
+        }
+
+        .header h1 {
+            color: var(--accent-purple);
+            font-size: 22px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            transition: color 0.3s ease;
+        }
+
+        .header .time {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-top: 8px;
+            font-family: Arial, sans-serif;
+            transition: color 0.3s ease;
+        }
+
+        .theme-toggle {
+            background: var(--bg-input);
+            border: 1px solid var(--border-input);
+            border-radius: 20px;
+            padding: 6px 14px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: bold;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.3s ease;
+            z-index: 10;
+        }
+
+        .theme-toggle:hover {
+            opacity: 0.85;
+            transform: scale(1.02);
+        }
+
+        .theme-toggle:active {
+            transform: scale(0.97);
+        }
+
+        .main-content {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 18px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--accent-purple);
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-color);
+            transition: color 0.3s ease, border-color 0.3s ease;
+        }
+
+        .label {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            display: block;
+            transition: color 0.3s ease;
+        }
+
+        .task-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid var(--border-input);
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: Arial, sans-serif;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .task-input:focus {
+            border-color: var(--accent-purple);
+        }
+
+        .time-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .time-label {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+        }
+
+        .time-input {
+            width: 50px;
+            padding: 6px;
+            border: 1px solid var(--border-input);
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: bold;
+            text-align: center;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .time-input:focus {
+            border-color: var(--accent-purple);
+        }
+
+        .time-sep {
+            font-size: 14px;
+            font-weight: bold;
+            color: var(--text-primary);
+            transition: color 0.3s ease;
+        }
+
+        .table-wrap {
+            flex: 1;
+            border: 1px solid var(--border-input);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            max-height: 320px;
+            overflow-y: auto;
+            transition: border-color 0.3s ease;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        thead th {
+            background: var(--bg-table-header);
+            color: var(--accent-purple);
+            font-size: 11px;
+            font-weight: bold;
+            padding: 10px 12px;
+            text-align: left;
+            border-bottom: 1px solid var(--border-input);
+            position: sticky;
+            top: 0;
+            transition: all 0.3s ease;
+        }
+
+        thead th:last-child {
+            text-align: center;
+            width: 90px;
+        }
+
+        tbody td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+            transition: background 0.1s;
+            color: var(--text-primary);
+        }
+
+        tbody tr:hover td {
+            background: var(--bg-table-hover);
+        }
+
+        tbody tr.selected td {
+            background: var(--bg-table-selected);
+            color: var(--accent-purple);
+        }
+
+        tbody tr.completed td {
+            color: var(--text-muted);
+        }
+
+        tbody tr.completed .task-name {
+            text-decoration: line-through;
+            text-decoration-color: var(--accent-purple);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: var(--status-active-bg);
+            color: var(--status-active-text);
+        }
+
+        .status-completed {
+            background: var(--status-completed-bg);
+            color: var(--status-completed-text);
+        }
+
+        .progress-label {
+            font-size: 12px;
+            font-weight: bold;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+            transition: color 0.3s ease;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 15px;
+            background: var(--bg-progress);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 12px;
+            transition: background-color 0.3s ease;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--progress-fill);
+            border-radius: 8px;
+            transition: width 0.3s ease, background-color 0.3s ease;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.15s, transform 0.1s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-add {
+            background: var(--btn-add-bg);
+            color: var(--btn-add-text);
+        }
+
+        .btn-toggle {
+            background: var(--btn-toggle-bg);
+            color: var(--btn-toggle-text);
+        }
+
+        .btn-delete {
+            background: var(--btn-delete-bg);
+            color: var(--btn-delete-text);
+        }
+
+        .quote-hint {
+            font-size: 12px;
+            color: var(--text-secondary);
+            font-style: italic;
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .quote-interval-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .quote-interval-label {
+            font-size: 11px;
+            font-weight: bold;
+            color: var(--text-secondary);
+        }
+
+        .quote-interval-btn {
+            padding: 4px 12px;
+            border: 1px solid var(--border-input);
+            border-radius: 12px;
+            background: var(--bg-input);
+            color: var(--text-secondary);
+            font-size: 11px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .quote-interval-btn.active {
+            background: var(--accent-purple);
+            color: var(--btn-add-text);
+            border-color: var(--accent-purple);
+        }
+
+        .quote-textarea {
+            flex: 1;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--border-input);
+            border-radius: 4px;
+            font-size: 13px;
+            font-family: 'Consolas', monospace;
+            resize: none;
+            background: var(--bg-input);
+            color: var(--text-primary);
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .quote-textarea:focus {
+            border-color: var(--accent-purple);
+        }
+
+        .quote-textarea::placeholder {
+            color: var(--text-placeholder);
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--modal-overlay);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            transition: background-color 0.3s ease;
+        }
+
+        .modal-overlay.show {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--bg-modal);
+            border: 1px solid var(--border-input);
+            border-radius: 10px;
+            padding: 24px;
+            max-width: 400px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5);
+            animation: popIn 0.2s ease;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        @keyframes popIn {
+            from { transform: scale(0.85); opacity: 0; }
+            to { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-icon {
+            font-size: 36px;
+            margin-bottom: 10px;
+        }
+
+        .modal-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--accent-purple);
+            margin-bottom: 8px;
+            transition: color 0.3s ease;
+        }
+
+        .modal-body {
+            font-size: 14px;
+            color: var(--text-primary);
+            margin-bottom: 18px;
+            line-height: 1.5;
+            transition: color 0.3s ease;
+        }
+
+        .modal-btn {
+            padding: 8px 24px;
+            border: none;
+            border-radius: 4px;
+            background: var(--btn-add-bg);
+            color: var(--btn-add-text);
+            font-size: 13px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .modal-btn:hover {
+            opacity: 0.9;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+            .header {
+                flex-direction: column;
+                gap: 10px;
+                padding: 14px 16px;
+            }
+            .header-center {
+                position: static;
+                left: auto;
+                transform: none;
+                order: -1;
+            }
+            .theme-toggle {
+                order: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">&#127769; Dark</button>
+        <div class="header-center">
+            <h1>&#9824; TASK & REMINDER HUB</h1>
+            <div class="time" id="timeLabel">&#9200; --</div>
+        </div>
+        <div style="width: 80px;"></div>
+    </div>
+
+    <div class="main-content">
+
+        <div class="card">
+            <div class="card-title">&#128203; Daily Tasks & Reminders</div>
+
+            <label class="label">Task Title:</label>
+            <input type="text" class="task-input" id="taskInput" placeholder="Enter task title...">
+
+            <div class="time-row">
+                <span class="time-label">Set Alert Time (24h format):</span>
+                <input type="number" class="time-input" id="hourSpin" min="0" max="23" value="00">
+                <span class="time-sep">:</span>
+                <input type="number" class="time-input" id="minSpin" min="0" max="59" value="00">
+            </div>
+
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task Details (Select item below)</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="taskTableBody"></tbody>
+                </table>
+            </div>
+
+            <div class="progress-label" id="progressLabel">Progress: 0% (No tasks)</div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn btn-add" onclick="addTask()">&#10133; Add Task</button>
+                <button class="btn btn-toggle" onclick="toggleTask()">&#9745; Check/Uncheck</button>
+                <button class="btn btn-delete" onclick="deleteTask()">&#128465; Delete</button>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">&#128161; Personal Notes & Quotes</div>
+            <div class="quote-hint">The program reads these notes on schedule:</div>
+            <div class="quote-interval-row">
+                <span class="quote-interval-label">Reminder interval:</span>
+                <button class="quote-interval-btn active" id="interval1h" onclick="setQuoteInterval(1)">Every 1 Hour</button>
+                <button class="quote-interval-btn" id="interval2h" onclick="setQuoteInterval(2)">Every 2 Hours</button>
+            </div>
+            <textarea class="quote-textarea" id="quoteInput" placeholder="Stay focused! This text will trigger a notification on schedule."></textarea>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="modalOverlay">
+        <div class="modal-box">
+            <div class="modal-icon" id="modalIcon">&#128276;</div>
+            <div class="modal-title" id="modalTitle">Alert</div>
+            <div class="modal-body" id="modalBody">Message</div>
+            <button class="modal-btn" onclick="closeModal()">OK</button>
+        </div>
+    </div>
+
+    <script>
+        let tasksData = [];
+        let selectedIndex = -1;
+        let lastQuoteHour = -1;
+        let quoteIntervalHours = 1;
+        let notifiedTasksThisMinute = new Set();
+        let lastCheckedDate = '';
+
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.getElementById('themeToggle');
+            const isDark = !body.classList.contains('light-mode');
+            if (isDark) {
+                body.classList.add('light-mode');
+                btn.innerHTML = '\u2600\uFE0F Light';
+                localStorage.setItem('theme', 'light');
+            } else {
+                body.classList.remove('light-mode');
+                btn.innerHTML = '\uD83C\uDF19 Dark';
+                localStorage.setItem('theme', 'dark');
+            }
+        }
+
+        function loadTheme() {
+            const saved = localStorage.getItem('theme');
+            const btn = document.getElementById('themeToggle');
+            if (saved === 'light') {
+                document.body.classList.add('light-mode');
+                btn.innerHTML = '\u2600\uFE0F Light';
+            }
+        }
+
+        function setQuoteInterval(hours) {
+            quoteIntervalHours = hours;
+            document.getElementById('interval1h').classList.toggle('active', hours === 1);
+            document.getElementById('interval2h').classList.toggle('active', hours === 2);
+            localStorage.setItem('quoteInterval', String(hours));
+        }
+
+        function loadQuoteInterval() {
+            const saved = localStorage.getItem('quoteInterval');
+            if (saved === '2') setQuoteInterval(2);
+        }
+
+        function updateTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-US', { year: 'numeric', month: '2-digit', day: '2-digit' });
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            document.getElementById('timeLabel').textContent = '\u23F0 ' + dateStr + '  |  ' + timeStr;
+
+            const currentHour = now.getHours();
+            const currentMin = now.getMinutes();
+            const currentSec = now.getSeconds();
+            const currentTimeShort = String(currentHour).padStart(2, '0') + ':' + String(currentMin).padStart(2, '0');
+            const todayKey = now.toDateString();
+
+            if (todayKey !== lastCheckedDate) {
+                lastCheckedDate = todayKey;
+                notifiedTasksThisMinute.clear();
+                tasksData.forEach(t => { t.notified = false; });
+            }
+
+            const taskAlertKey = currentTimeShort;
+            if (currentSec === 0 && !notifiedTasksThisMinute.has(taskAlertKey)) {
+                notifiedTasksThisMinute.add(taskAlertKey);
+                tasksData.forEach((task) => {
+                    if (task.time === currentTimeShort && !task.completed) {
+                        showModal('Task Alert!', 'Time for your task:\n\n\uD83D\uDC49 ' + task.text);
+                    }
+                });
+            }
+
+            let shouldShowQuote = false;
+            if (quoteIntervalHours === 1) {
+                shouldShowQuote = (currentHour !== lastQuoteHour);
+            } else {
+                shouldShowQuote = (currentHour !== lastQuoteHour && currentHour % 2 === 0);
+            }
+
+            if (shouldShowQuote && currentMin === 0 && currentSec === 0) {
+                lastQuoteHour = currentHour;
+                const quoteText = document.getElementById('quoteInput').value.trim();
+                if (quoteText && !quoteText.includes('Stay focused! This text will trigger')) {
+                    const intervalLabel = quoteIntervalHours === 1 ? 'Hourly' : 'Every 2 Hours';
+                    showModal('\uD83D\uDCA1 ' + intervalLabel + ' Reminder', "Don't forget your notes today:\n\n" + quoteText);
+                }
+            }
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        function showModal(title, body, icon = '\uD83D\uDD14') {
+            document.getElementById('modalIcon').textContent = icon;
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalBody').textContent = body;
+            document.getElementById('modalOverlay').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('modalOverlay').classList.remove('show');
+        }
+
+        function updateProgress() {
+            const label = document.getElementById('progressLabel');
+            const fill = document.getElementById('progressFill');
+
+            if (tasksData.length === 0) {
+                label.textContent = 'Progress: 0% (No tasks)';
+                fill.style.width = '0%';
+                return;
+            }
+
+            const completed = tasksData.filter(t => t.completed).length;
+            const total = tasksData.length;
+            const pct = Math.round((completed / total) * 100);
+
+            label.textContent = 'Progress: ' + pct + '% (' + completed + '/' + total + ' Done)';
+            fill.style.width = pct + '%';
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById('taskTableBody');
+            tbody.innerHTML = '';
+
+            tasksData.forEach((task, idx) => {
+                const tr = document.createElement('tr');
+                tr.className = (idx === selectedIndex ? 'selected ' : '') + (task.completed ? 'completed' : '');
+                tr.onclick = () => {
+                    selectedIndex = idx;
+                    renderTable();
+                };
+
+                const prefix = task.completed ? '[&#10003;]' : '[ ]';
+                const taskName = prefix + '  [' + task.time + ']  ' + task.text;
+
+                tr.innerHTML = '<td class="task-name">' + taskName + '</td>' +
+                    '<td style="text-align:center">' +
+                        '<span class="status-badge ' + (task.completed ? 'status-completed' : 'status-active') + '">' +
+                            (task.completed ? 'Completed' : 'Active') +
+                        '</span>' +
+                    '</td>';
+                tbody.appendChild(tr);
+            });
+        }
+
+        function addTask() {
+            const text = document.getElementById('taskInput').value.trim();
+            const hour = String(document.getElementById('hourSpin').value).padStart(2, '0');
+            const min = String(document.getElementById('minSpin').value).padStart(2, '0');
+            const time = hour + ':' + min;
+
+            if (text) {
+                tasksData.push({
+                    text: text,
+                    time: time,
+                    completed: false,
+                    notified: false
+                });
+                document.getElementById('taskInput').value = '';
+                renderTable();
+                updateProgress();
+            } else {
+                showModal('Warning', 'Please write a task title first!', '&#9888;');
+            }
+        }
+
+        function toggleTask() {
+            if (selectedIndex >= 0 && selectedIndex < tasksData.length) {
+                tasksData[selectedIndex].completed = !tasksData[selectedIndex].completed;
+                renderTable();
+                updateProgress();
+            } else {
+                showModal('Warning', 'Please select a task from the list to toggle status!', '&#9888;');
+            }
+        }
+
+        function deleteTask() {
+            if (selectedIndex >= 0 && selectedIndex < tasksData.length) {
+                tasksData.splice(selectedIndex, 1);
+                selectedIndex = -1;
+                renderTable();
+                updateProgress();
+            } else {
+                showModal('Warning', 'Please select a task from the list to delete!', '&#9888;');
+            }
+        }
+
+        document.getElementById('taskInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') addTask();
+        });
+
+        loadTheme();
+        loadQuoteInterval();
+        renderTable();
+        updateProgress();
+    </script>
+
+</body>
+</html>

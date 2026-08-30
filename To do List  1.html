@@ -1,0 +1,293 @@
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Tasks</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #f4f6f9;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            background-color: #4a90e2;
+            padding: 15px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: white;
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .header .time {
+            color: #e0f0ff;
+            font-size: 14px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+
+        /* Main Content */
+        .main-content {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            max-width: 1200px;
+            width: 100%;
+            margin: 0 auto;
+        }
+
+        /* Card Style */
+        .card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        /* Task Input */
+        .task-input {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            margin-bottom: 10px;
+            outline: none;
+        }
+
+        .task-input:focus {
+            border-color: #4a90e2;
+        }
+
+        /* Task List */
+        .task-list {
+            flex: 1;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            overflow-y: auto;
+            max-height: 350px;
+            margin-bottom: 10px;
+        }
+
+        .task-item {
+            padding: 10px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.15s;
+            user-select: none;
+        }
+
+        .task-item:hover {
+            background-color: #f5f5f5;
+        }
+
+        .task-item.selected {
+            background-color: #d6e9f8;
+            color: #333;
+        }
+
+        .task-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Buttons */
+        .btn-group {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 4px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            color: white;
+            transition: opacity 0.15s;
+        }
+
+        .btn:hover {
+            opacity: 0.9;
+        }
+
+        .btn-add {
+            background-color: #4a90e2;
+        }
+
+        .btn-delete {
+            background-color: #e74c3c;
+        }
+
+        /* Quote Area */
+        .quote-hint {
+            font-size: 13px;
+            color: gray;
+            margin-bottom: 8px;
+        }
+
+        .quote-textarea {
+            flex: 1;
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            font-size: 14px;
+            font-family: Arial, sans-serif;
+            resize: none;
+            background-color: #fafafa;
+            outline: none;
+        }
+
+        .quote-textarea:focus {
+            border-color: #4a90e2;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header -->
+    <div class="header">
+        <h1>My Tasks</h1>
+        <div class="time" id="timeLabel">&#9200; --</div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="main-content">
+
+        <!-- Task List Card -->
+        <div class="card">
+            <div class="card-title">&#128203; Daily Tasks Schedule</div>
+            <input type="text" class="task-input" id="taskInput" placeholder="Enter a new task...">
+            <div class="task-list" id="taskList"></div>
+            <div class="btn-group">
+                <button class="btn btn-add" onclick="addTask()">Add Task</button>
+                <button class="btn btn-delete" onclick="deleteTask()">Delete</button>
+            </div>
+        </div>
+
+        <!-- Quote Card -->
+        <div class="card">
+            <div class="card-title">Today's reminder and quote box</div>
+            <div class="quote-hint">Today's reminder and quote box:</div>
+            <textarea class="quote-textarea" id="quoteInput" placeholder="Write your quote here..."></textarea>
+        </div>
+
+    </div>
+
+    <script>
+        // Clock
+        function updateTime() {
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('en-US', {
+                year: 'numeric',
+                month: '2-digit',
+                day: '2-digit'
+            });
+            const timeStr = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true
+            });
+            document.getElementById('timeLabel').textContent = `\u23F0 ${dateStr}  |  ${timeStr}`;
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+
+        // Tasks
+        let selectedTaskIndex = -1;
+        const taskList = document.getElementById('taskList');
+        const taskInput = document.getElementById('taskInput');
+
+        // Default tasks
+        const defaultTasks = [
+            '\u2714\uFE0F First experimental mission (basic structure)',
+            '\u274C Second experimental mission'
+        ];
+
+        function renderTasks() {
+            taskList.innerHTML = '';
+            defaultTasks.forEach((task, index) => {
+                const div = document.createElement('div');
+                div.className = 'task-item' + (index === selectedTaskIndex ? ' selected' : '');
+                div.textContent = task;
+                div.onclick = () => {
+                    selectedTaskIndex = index;
+                    renderTasks();
+                };
+                taskList.appendChild(div);
+            });
+        }
+
+        function addTask() {
+            const task = taskInput.value.trim();
+            if (task) {
+                defaultTasks.push('\u2714\uFE0F ' + task);
+                taskInput.value = '';
+                renderTasks();
+                // Scroll to bottom
+                taskList.scrollTop = taskList.scrollHeight;
+            } else {
+                alert('Please write a task first!');
+            }
+        }
+
+        function deleteTask() {
+            if (selectedTaskIndex >= 0 && selectedTaskIndex < defaultTasks.length) {
+                defaultTasks.splice(selectedTaskIndex, 1);
+                selectedTaskIndex = -1;
+                renderTasks();
+            } else {
+                alert('Please select a task from the list to delete!');
+            }
+        }
+
+        // Enter key to add task
+        taskInput.addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addTask();
+            }
+        });
+
+        // Init
+        renderTasks();
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,308 @@
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Monthly Task Calendar</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#f5f5f0;font-family:'Segoe UI',Tahoma,Geneva,Verdana,sans-serif;min-height:100vh;padding:20px;color:#333}
+.container{max-width:1000px;margin:0 auto;background:#fff;border-radius:12px;box-shadow:0 4px 20px rgba(0,0,0,0.08);overflow:hidden}
+.header{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;padding:20px 30px;display:flex;justify-content:space-between;align-items:center}
+.header h1{font-size:26px;letter-spacing:1px}
+.nav-btns{display:flex;gap:10px;align-items:center}
+.nav-btns button{background:rgba(255,255,255,0.2);border:none;color:#fff;padding:8px 16px;border-radius:6px;cursor:pointer;font-size:14px;font-weight:bold;transition:background 0.2s}
+.nav-btns button:hover{background:rgba(255,255,255,0.35)}
+.month-year{font-size:20px;font-weight:bold;min-width:160px;text-align:center}
+.main{display:flex;gap:0}
+.calendar-wrap{flex:2;padding:20px}
+.weekdays{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px}
+.weekday{text-align:center;font-weight:bold;color:#666;font-size:13px;padding:8px 0;text-transform:uppercase}
+.days-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.day-cell{background:#fafafa;border:1px solid #e0e0e0;border-radius:8px;min-height:90px;padding:8px;cursor:pointer;transition:all 0.15s;position:relative;display:flex;flex-direction:column}
+.day-cell:hover{border-color:#667eea;transform:translateY(-2px);box-shadow:0 4px 12px rgba(102,126,234,0.15)}
+.day-cell.other-month{opacity:0.35;background:#f0f0f0}
+.day-cell.today{background:#fff8e1;border-color:#ffc107}
+.day-cell.today .day-num{color:#f57c00;font-weight:bold}
+.day-num{font-size:14px;font-weight:600;color:#444;margin-bottom:4px}
+.day-tasks{flex:1;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+.day-task{font-size:10px;background:#e8eaf6;color:#3949ab;padding:2px 5px;border-radius:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.day-task.done{text-decoration:line-through;opacity:0.5}
+.task-count{position:absolute;top:6px;right:6px;background:#667eea;color:#fff;font-size:9px;width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold}
+
+.sidebar{flex:1;background:#f8f8f8;border-left:1px solid #e0e0e0;padding:20px;display:flex;flex-direction:column;gap:16px;min-width:280px}
+.sidebar-title{font-size:16px;font-weight:bold;color:#444;border-bottom:2px solid #667eea;padding-bottom:8px}
+.selected-date{font-size:14px;color:#667eea;font-weight:600}
+.task-input-wrap{display:flex;gap:6px}
+.task-input{flex:1;padding:8px 10px;border:1px solid #ccc;border-radius:6px;font-size:13px;outline:none}
+.task-input:focus{border-color:#667eea}
+.add-btn{background:#667eea;color:#fff;border:none;padding:8px 14px;border-radius:6px;cursor:pointer;font-size:13px;font-weight:bold;transition:opacity 0.15s}
+.add-btn:hover{opacity:0.85}
+.task-list{flex:1;overflow-y:auto;max-height:280px;display:flex;flex-direction:column;gap:6px}
+.task-item{display:flex;align-items:center;gap:8px;background:#fff;padding:8px 10px;border-radius:6px;border:1px solid #e0e0e0;transition:all 0.15s}
+.task-item:hover{border-color:#667eea}
+.task-check{width:16px;height:16px;border:2px solid #667eea;border-radius:4px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:10px;color:#fff;flex-shrink:0;transition:all 0.15s}
+.task-check.checked{background:#667eea;border-color:#667eea}
+.task-text{flex:1;font-size:13px;color:#333;word-break:break-word}
+.task-text.done{text-decoration:line-through;color:#999}
+.task-del{background:#ff5252;color:#fff;border:none;width:22px;height:22px;border-radius:4px;cursor:pointer;font-size:11px;font-weight:bold;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.task-del:hover{background:#d32f2f}
+
+.quote-box{background:#fff;border:1px solid #e0e0e0;border-radius:8px;padding:12px}
+.quote-title{font-size:13px;font-weight:bold;color:#667eea;margin-bottom:6px}
+.quote-input{width:100%;border:none;border-bottom:1px solid #ddd;padding:6px 0;font-size:13px;font-family:'Georgia',serif;outline:none;color:#555;resize:none;background:transparent}
+.quote-input:focus{border-color:#667eea}
+
+.no-day{color:#999;font-style:italic;font-size:13px;text-align:center;padding:20px 0}
+
+@media(max-width:768px){
+.main{flex-direction:column}
+.sidebar{border-left:none;border-top:1px solid #e0e0e0}
+.day-cell{min-height:60px;padding:5px}
+}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h1>&#128197; Monthly Planner</h1>
+    <div class="nav-btns">
+      <button onclick="changeMonth(-1)">&#9664; Prev</button>
+      <span class="month-year" id="monthYear"></span>
+      <button onclick="changeMonth(1)">Next &#9654;</button>
+    </div>
+    <button class="add-btn" onclick="goToToday()" style="background:rgba(255,255,255,0.25)">Today</button>
+  </div>
+
+  <div class="main">
+    <div class="calendar-wrap">
+      <div class="weekdays">
+        <div class="weekday">Sun</div>
+        <div class="weekday">Mon</div>
+        <div class="weekday">Tue</div>
+        <div class="weekday">Wed</div>
+        <div class="weekday">Thu</div>
+        <div class="weekday">Fri</div>
+        <div class="weekday">Sat</div>
+      </div>
+      <div class="days-grid" id="daysGrid"></div>
+    </div>
+
+    <div class="sidebar">
+      <div class="sidebar-title">&#128221; Day Tasks</div>
+      <div class="selected-date" id="selectedDate">Select a day</div>
+      <div class="task-input-wrap" id="inputWrap" style="display:none">
+        <input type="text" class="task-input" id="taskInput" placeholder="Add a task..." onkeypress="if(event.key==='Enter')addTask()">
+        <button class="add-btn" onclick="addTask()">+</button>
+      </div>
+      <div class="task-list" id="taskList">
+        <div class="no-day">Click on any day to manage its tasks</div>
+      </div>
+
+      <div class="quote-box">
+        <div class="quote-title">&#128161; Daily Quote / Note</div>
+        <textarea class="quote-input" id="quoteInput" rows="2" placeholder="Write something inspiring..."></textarea>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+let currentDate = new Date();
+let selectedDateKey = null;
+let tasksData = {};
+let quotesData = {};
+
+const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+
+function getDaysInMonth(year, month) {
+  return new Date(year, month + 1, 0).getDate();
+}
+
+function getFirstDayOfMonth(year, month) {
+  return new Date(year, month, 1).getDay();
+}
+
+function formatKey(year, month, day) {
+  return year + '-' + String(month+1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+}
+
+function renderCalendar() {
+  const year = currentDate.getFullYear();
+  const month = currentDate.getMonth();
+  document.getElementById('monthYear').textContent = monthNames[month] + ' ' + year;
+
+  const daysInMonth = getDaysInMonth(year, month);
+  const firstDay = getFirstDayOfMonth(year, month);
+  const daysInPrevMonth = getDaysInMonth(year, month - 1);
+
+  const grid = document.getElementById('daysGrid');
+  grid.innerHTML = '';
+
+  const today = new Date();
+  const todayKey = formatKey(today.getFullYear(), today.getMonth(), today.getDate());
+
+  for (let i = firstDay - 1; i >= 0; i--) {
+    const dayNum = daysInPrevMonth - i;
+    const cell = createDayCell(year, month - 1, dayNum, true);
+    grid.appendChild(cell);
+  }
+
+  for (let day = 1; day <= daysInMonth; day++) {
+    const cell = createDayCell(year, month, day, false);
+    const key = formatKey(year, month, day);
+    if (key === todayKey) cell.classList.add('today');
+    grid.appendChild(cell);
+  }
+
+  const totalCells = firstDay + daysInMonth;
+  const remaining = 42 - totalCells;
+  for (let day = 1; day <= remaining; day++) {
+    const cell = createDayCell(year, month + 1, day, true);
+    grid.appendChild(cell);
+  }
+}
+
+function createDayCell(year, month, day, isOther) {
+  const key = formatKey(year, month, day);
+  const cell = document.createElement('div');
+  cell.className = 'day-cell' + (isOther ? ' other-month' : '');
+  cell.onclick = () => selectDay(key, day, month, year);
+
+  const num = document.createElement('div');
+  num.className = 'day-num';
+  num.textContent = day;
+  cell.appendChild(num);
+
+  const taskContainer = document.createElement('div');
+  taskContainer.className = 'day-tasks';
+
+  const dayTasks = tasksData[key] || [];
+  const activeCount = dayTasks.filter(t => !t.done).length;
+
+  dayTasks.slice(0, 3).forEach(t => {
+    const span = document.createElement('div');
+    span.className = 'day-task' + (t.done ? ' done' : '');
+    span.textContent = t.text;
+    taskContainer.appendChild(span);
+  });
+
+  if (dayTasks.length > 3) {
+    const more = document.createElement('div');
+    more.className = 'day-task';
+    more.style.opacity = '0.6';
+    more.textContent = '+' + (dayTasks.length - 3) + ' more';
+    taskContainer.appendChild(more);
+  }
+
+  cell.appendChild(taskContainer);
+
+  if (activeCount > 0 && !isOther) {
+    const badge = document.createElement('div');
+    badge.className = 'task-count';
+    badge.textContent = activeCount;
+    cell.appendChild(badge);
+  }
+
+  return cell;
+}
+
+function selectDay(key, day, month, year) {
+  selectedDateKey = key;
+  const dateStr = day + ' ' + monthNames[month] + ' ' + year;
+  document.getElementById('selectedDate').textContent = dateStr;
+  document.getElementById('inputWrap').style.display = 'flex';
+  document.getElementById('quoteInput').value = quotesData[key] || '';
+  renderTaskList();
+}
+
+function renderTaskList() {
+  const list = document.getElementById('taskList');
+  if (!selectedDateKey) {
+    list.innerHTML = '<div class="no-day">Click on any day to manage its tasks</div>';
+    return;
+  }
+
+  const tasks = tasksData[selectedDateKey] || [];
+  if (tasks.length === 0) {
+    list.innerHTML = '<div class="no-day">No tasks yet. Add one above!</div>';
+    return;
+  }
+
+  list.innerHTML = '';
+  tasks.forEach((task, idx) => {
+    const item = document.createElement('div');
+    item.className = 'task-item';
+
+    const check = document.createElement('div');
+    check.className = 'task-check' + (task.done ? ' checked' : '');
+    if (task.done) check.textContent = '\u2713';
+    check.onclick = () => toggleTask(idx);
+
+    const text = document.createElement('div');
+    text.className = 'task-text' + (task.done ? ' done' : '');
+    text.textContent = task.text;
+
+    const del = document.createElement('button');
+    del.className = 'task-del';
+    del.textContent = '\u2715';
+    del.onclick = () => deleteTask(idx);
+
+    item.appendChild(check);
+    item.appendChild(text);
+    item.appendChild(del);
+    list.appendChild(item);
+  });
+}
+
+function addTask() {
+  const input = document.getElementById('taskInput');
+  const text = input.value.trim();
+  if (!text || !selectedDateKey) return;
+
+  if (!tasksData[selectedDateKey]) tasksData[selectedDateKey] = [];
+  tasksData[selectedDateKey].push({ text: text, done: false });
+  input.value = '';
+  renderTaskList();
+  renderCalendar();
+}
+
+function toggleTask(idx) {
+  if (!selectedDateKey || !tasksData[selectedDateKey]) return;
+  tasksData[selectedDateKey][idx].done = !tasksData[selectedDateKey][idx].done;
+  renderTaskList();
+  renderCalendar();
+}
+
+function deleteTask(idx) {
+  if (!selectedDateKey || !tasksData[selectedDateKey]) return;
+  tasksData[selectedDateKey].splice(idx, 1);
+  if (tasksData[selectedDateKey].length === 0) delete tasksData[selectedDateKey];
+  renderTaskList();
+  renderCalendar();
+}
+
+function changeMonth(delta) {
+  currentDate.setMonth(currentDate.getMonth() + delta);
+  renderCalendar();
+}
+
+function goToToday() {
+  currentDate = new Date();
+  renderCalendar();
+  const today = new Date();
+  const key = formatKey(today.getFullYear(), today.getMonth(), today.getDate());
+  selectDay(key, today.getDate(), today.getMonth(), today.getFullYear());
+}
+
+document.getElementById('quoteInput').addEventListener('input', function() {
+  if (selectedDateKey) {
+    quotesData[selectedDateKey] = this.value;
+  }
+});
+
+renderCalendar();
+</script>
+
+</body>
+</html>
